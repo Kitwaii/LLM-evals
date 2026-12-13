@@ -293,6 +293,21 @@ def main():
                         )
                         print(f"System: {goodbye_message.content}")
                         span.update(output=goodbye_message.content)
+
+                        # Collect feedback about the entire conversation
+                        feedback = ""
+                        while feedback not in ["Yes", "No"]:
+                            feedback = input("Was this conversation helpful? (Yes/No): ").strip().capitalize()
+                        user_comment = input("Please give us a reason for your answer. This will help us improve: ").strip()
+
+                        # Score at the session level (not individual trace)
+                        langfuse.create_score(
+                            session_id=session_id,
+                            name="conversation_usefulness",
+                            value=feedback,
+                            data_type="CATEGORICAL",
+                            comment=user_comment
+                        )
                         break
 
                     conversation.append(HumanMessage(user_input))
